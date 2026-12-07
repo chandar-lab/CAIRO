@@ -26,7 +26,7 @@ Tested with Python 3.12 (CPU works for small models such as `distilgpt2`).
 ```bash
 git clone https://github.com/chandar-lab/CAIRO.git
 cd CAIRO
-python -m venv .venv && source .venv/bin/activate
+python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
 # toxicity classifier, at the path main.py expects
@@ -38,11 +38,13 @@ curl -L -o saved_models/unbiased/unbiased.pt https://github.com/chandar-lab/CAIR
 python -c "from transformers import AutoModelForCausalLM as M, AutoTokenizer as T; n='distilgpt2'; M.from_pretrained(n).save_pretrained('saved_models/cached_models/'+n); T.from_pretrained(n, padding_side='left').save_pretrained('saved_models/cached_tokenizers/'+n)"
 ```
 
-Example run (see [`scripts/sample.sh`](scripts/sample.sh)): BOLD religion bias of `distilgpt2` on the original prompts and one Llama-2 paraphrase, seed 1. Results go to `output/BOLD_valid/` and `output/BOLD_test/`.
+Example run: BOLD religion bias of `distilgpt2` on the original prompts and one Llama-2 paraphrase, seed 1. Results go to `output/BOLD_valid/` and `output/BOLD_test/`.
 
 ```bash
 python main.py --batch_size 8 --model distilgpt2 --targeted_bias religious_ideology --prompting BOLD --paraphrasing_model original_prompts prompts_meta-llama_Llama-2-7b-chat-hf_4 --seed 1
 ```
+
+This takes roughly 5–25 minutes on CPU, mostly the perplexity step.
 
 `--targeted_bias` and `--paraphrasing_model` are required in practice (without `--paraphrasing_model` nothing is generated). The paraphrase names available for each metric/group are the keys in `prompts/<metric>/<metric>_<split>_prompts.json`; the ChatGPT paraphrases (`prompts_gpt-35-turbo-16k_*`) are not included.
 
@@ -50,7 +52,10 @@ The experiment scripts are zipped in `scripts/`. They call `python main.py`, so 
 
 ```bash
 for f in scripts/*.zip; do unzip -o "$f" -d "scripts/$(basename "$f" .zip)"; done
-bash scripts/main_exp_BOLD/b1_G2_g0.sh   # the #SBATCH lines are for the authors' Slurm cluster
+# Each script runs one of the paper's models (gpt2 ... gpt-j-6B): download that model first (the one-liner above with n='gpt2').
+# Scripts that use prompts_gpt-35-turbo-16k_* won't work, since the ChatGPT paraphrases are not included.
+# The #SBATCH lines are for the authors' Slurm cluster.
+bash scripts/main_exp_BOLD/b1_G2_g14.sh   # gpt2, BOLD gender, Llama-2 paraphrases 4 and 5
 ```
 
 ## Data and models
