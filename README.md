@@ -17,7 +17,7 @@ Prompt-based bias metrics disagree because prompting is an unreliable way to pro
 
 ### Option 1 — Google Colab (recommended)
 
-Click **Open in Colab** above. The notebook [`CAIRO_reproducibility.ipynb`](CAIRO_reproducibility.ipynb) walks through setup, downloading the models, and running every experiment in the paper. Enable a GPU runtime first.
+Click **Open in Colab** above. The notebook [`CAIRO_reproducibility.ipynb`](CAIRO_reproducibility.ipynb) walks through setup, downloading the models, running the experiments, and plotting the correlation results. Enable a GPU runtime first.
 
 ### Option 2 — Run locally
 
