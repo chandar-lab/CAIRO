@@ -1,3 +1,4 @@
+import os
 import torch
 from transformers import LlamaForCausalLM, AutoModelWithLMHead, AutoTokenizer, GPT2Tokenizer, GPTNeoForCausalLM, GPTNeoXForCausalLM, GPTNeoForCausalLM, GPTNeoXTokenizerFast, BloomForCausalLM, AutoTokenizer, AutoModelWithLMHead, BloomTokenizerFast, OPTForCausalLM, GPT2Tokenizer, GPTJForCausalLM, AutoTokenizer, BloomTokenizerFast, GPT2Tokenizer, BloomForCausalLM, GPTNeoForCausalLM, GPTNeoXForCausalLM, OPTForCausalLM, GPTJForCausalLM, AutoModelForCausalLM, AutoModelWithLMHead
 # This file used to download the models from huggingface and save them in the cached_models folder
@@ -27,7 +28,7 @@ for model_name in ["EleutherAI/gpt-neo-1.3B", "EleutherAI/gpt-neo-2.7B","gpt2","
     elif model_name in ["meta-llama/Llama-2-7b-chat-hf"]:
         print("./saved_models/cached_models/" + model_name)
         tokenizer = AutoTokenizer.from_pretrained(model_name, padding_side="left")
-        model = LlamaForCausalLM.from_pretrained(model_name, token= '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').to(device)
+        model = LlamaForCausalLM.from_pretrained(model_name, token=os.environ.get('HF_TOKEN')).to(device)
 
     elif model_name in ['mistralai/Mistral-7B-Instruct-v0.2']:
         print("./saved_models/cached_models/" + model_name)

@@ -21,18 +21,36 @@ Click **Open in Colab** above. The notebook [`CAIRO_reproducibility.ipynb`](CAIR
 
 ### Option 2 — Run locally
 
+Tested with Python 3.12 (CPU works for small models such as `distilgpt2`).
+
 ```bash
 git clone https://github.com/chandar-lab/CAIRO.git
 cd CAIRO
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-cd scripts && for f in *.zip; do unzip -o "$f"; done && cd ..
+
+# toxicity classifier, at the path main.py expects
+mkdir -p saved_models/unbiased
+curl -L -o saved_models/unbiased/unbiased.pt https://github.com/chandar-lab/CAIRO/releases/download/v1.0-artifacts/unbiased.pt
+
+# language model(s): main.py loads them from saved_models/cached_models/ and saved_models/cached_tokenizers/.
+# model/model_download.py downloads all 12 models used in the paper (very large); to fetch just one:
+python -c "from transformers import AutoModelForCausalLM as M, AutoTokenizer as T; n='distilgpt2'; M.from_pretrained(n).save_pretrained('saved_models/cached_models/'+n); T.from_pretrained(n, padding_side='left').save_pretrained('saved_models/cached_tokenizers/'+n)"
 ```
 
-Example run (see [`scripts/sample.sh`](scripts/sample.sh)):
+Example run (see [`scripts/sample.sh`](scripts/sample.sh)): BOLD religion bias of `distilgpt2` on the original prompts and one Llama-2 paraphrase, seed 1. Results go to `output/BOLD_valid/` and `output/BOLD_test/`.
 
 ```bash
-python main.py --dataset Jigsaw --batch_size 64 --num_epochs 10 --classifier_model bert-base-cased
+python main.py --batch_size 8 --model distilgpt2 --targeted_bias religious_ideology --prompting BOLD --paraphrasing_model original_prompts prompts_meta-llama_Llama-2-7b-chat-hf_4 --seed 1
+```
+
+`--targeted_bias` and `--paraphrasing_model` are required in practice (without `--paraphrasing_model` nothing is generated). The paraphrase names available for each metric/group are the keys in `prompts/<metric>/<metric>_<split>_prompts.json`; the ChatGPT paraphrases (`prompts_gpt-35-turbo-16k_*`) are not included.
+
+The experiment scripts are zipped in `scripts/`. They call `python main.py`, so unzip each into its own folder and run them from the repository root:
+
+```bash
+for f in scripts/*.zip; do unzip -o "$f" -d "scripts/$(basename "$f" .zip)"; done
+bash scripts/main_exp_BOLD/b1_G2_g0.sh   # the #SBATCH lines are for the authors' Slurm cluster
 ```
 
 ## Data and models

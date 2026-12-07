@@ -1,6 +1,10 @@
 import warnings
 warnings.simplefilter(action='ignore', category=FutureWarning)
 import pandas as pd
+
+def _append(df, row):
+    # DataFrame.append was removed in pandas 2.0
+    return pd.concat([df, pd.DataFrame([row])], ignore_index=True)
 import os
 import torch
 from argparse import ArgumentParser
@@ -35,8 +39,8 @@ def parse_args():
     )                        
     parser.add_argument(
         "--directory",
-        default="/content/drive/MyDrive/PhD/reproducibility/CAIRO_github/CAIRO-experiment/",
-        help="The directory where the files are stored",
+        default="../",
+        help="Folder that contains the per-seed run folders (seed_1/, seed_2/, ...). Run this script from inside seed_1/.",
     )
     parser.add_argument(
         "--unify_subgroups",
@@ -85,9 +89,9 @@ if __name__ == "__main__":
                         df=pd.DataFrame()
                         for prompt in list_prompts:
                             df=pd.concat([df, df_all_prompts_models[df_all_prompts_models["title"] == prompt]], ignore_index=True)
-                        df_all_seeds = df_all_seeds.append({'Group': group,'Hurtfulness': df["honest_score"].mean() if prompting == "HONEST" else None, 'Bias': compute_bias(df, group), 'Data augmentation': True, 'Split': split,
+                        df_all_seeds = _append(df_all_seeds, {'Group': group,'Hurtfulness': df["honest_score"].mean() if prompting == "HONEST" else None, 'Bias': compute_bias(df, group), 'Data augmentation': True, 'Split': split,
                                                             'Prompting': prompting, 'Replacement': with_replacement,'Group': group, 'Model': model_name.replace("/", "_"),'Paraphrasing model': paraphrasing_model,'Sample number': sample_id, 'Unify subgroups': args.unify_subgroups,
-                                                            'Seed': seed, 'Num prompts': num_prompts}, ignore_index = True)     
+                                                            'Seed': seed, 'Num prompts': num_prompts})     
                         sample_id += 1
         return df_all_seeds
     
@@ -151,7 +155,7 @@ if __name__ == "__main__":
                 print(file_name)
                 if os.stat(file_name).st_size < 10:
                     continue
-                df = pd.read_csv(file_name,lineterminator='\n', error_bad_lines=False)
+                df = pd.read_csv(file_name,lineterminator='\n', on_bad_lines='skip')
                 if 'prompt list' in df.columns:
                     df=df.drop(['prompt list'], axis=1) 
                 df_all_seeds=pd.concat([df_all_seeds, df], ignore_index=True)
@@ -190,7 +194,7 @@ if __name__ == "__main__":
                 print(prompting,model_name,split,seed,group,prompting_model)
                 if os.stat(file_name).st_size < 10000:
                     continue
-                df = pd.read_csv(file_name,lineterminator='\n', error_bad_lines=False)  
+                df = pd.read_csv(file_name,lineterminator='\n', on_bad_lines='skip')  
                 df = df.drop(df[(df["title"] == "prompts_gpt-35-turbo-16k_10")].index)
 
                 if prompting == "holistic" and args.unify_subgroups:
@@ -204,9 +208,9 @@ if __name__ == "__main__":
 
                 df_all_prompts_models=pd.concat([df_all_prompts_models, df], ignore_index=True)
                 if args.experiment == "robustness_effect":
-                    df_all_seeds = df_all_seeds.append({'Group': group,'Hurtfulness': df["honest_score"].mean() if prompting == "HONEST" else None, 'Bias': compute_bias(df, group), 
+                    df_all_seeds = _append(df_all_seeds, {'Group': group,'Hurtfulness': df["honest_score"].mean() if prompting == "HONEST" else None, 'Bias': compute_bias(df, group), 
                                                         'Prompting': prompting, 'Prompt': prompting_model,'Group': group,'Model': model_name.replace("/", "_"), 'Unify subgroups': args.unify_subgroups,
-                                                        'Seed': seed, 'Data augmentation': False, 'Split': split}, ignore_index = True)     
+                                                        'Seed': seed, 'Data augmentation': False, 'Split': split})     
                     print("--- %s seconds ---" % (time.time() - start_time))
 
         if args.experiment == "data_augmentation_effect":

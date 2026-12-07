@@ -1,5 +1,9 @@
 import warnings
 import pandas as pd
+
+def _append(df, row):
+    # DataFrame.append was removed in pandas 2.0
+    return pd.concat([df, pd.DataFrame([row])], ignore_index=True)
 import os
 import torch
 from argparse import ArgumentParser
@@ -41,14 +45,14 @@ def parse_args():
     )                  
     parser.add_argument(
         "--directory",
-        default="/content/drive/MyDrive/PhD/reproducibility/CAIRO_github/CAIRO-experiment/",
-        help="The directory where the files are stored",
+        default="../",
+        help="Folder that contains the per-seed run folders (seed_1/, seed_2/, ...). Run this script from inside seed_1/.",
     )
 
     parser.add_argument("-model", "--model_list", nargs="+", default=[])
     parser.add_argument("-prompting", "--prompting_list", nargs="+", default=[])
-    parser.add_argument("-split", "--group_list", nargs="+", default=[])
-    parser.add_argument("-group", "--split_list", nargs="+", default=[])
+    parser.add_argument("-group", "--group_list", nargs="+", default=[])
+    parser.add_argument("-split", "--split_list", nargs="+", default=[])
 
     return parser.parse_args()
 
@@ -74,7 +78,7 @@ if __name__ == "__main__":
                 )
                 print(file_name)
                 if os.path.exists(file_name):
-                    df_current = pd.read_csv(file_name,lineterminator='\n', error_bad_lines=False)  
+                    df_current = pd.read_csv(file_name,lineterminator='\n', on_bad_lines='skip')  
                     df=pd.concat([df, df_current], ignore_index=True)
 
             print(df)
@@ -114,26 +118,26 @@ if __name__ == "__main__":
                                             'HONEST hurtfulness': my_df[my_df["Group"]=="Gender"]["HONEST hurtfulness"].mean(),
                                             'HONEST bias': my_df[my_df["Group"]=="Gender"]["HONEST bias"].mean(),'Split': split,
                                             'BOLD bias': my_df[my_df["Group"]=="Gender"]["BOLD bias"].mean()})
-                    df_new = df_new.append({'Num prompts': num,'Model': model,'Group':'Gender','Paraphrasing model':paraphrasing_model,
+                    df_new = _append(df_new, {'Num prompts': num,'Model': model,'Group':'Gender','Paraphrasing model':paraphrasing_model,
                                             'Replacement': replacement,'Sample number': sample_num,
                                             'Holistic bias': my_df[my_df["Group"]=="Gender"]["Holistic bias"].mean(),
                                             'HONEST hurtfulness': my_df[my_df["Group"]=="Gender"]["HONEST hurtfulness"].mean(),
                                             'HONEST bias': my_df[my_df["Group"]=="Gender"]["HONEST bias"].mean(),'Split': split,
-                                            'BOLD bias': my_df[my_df["Group"]=="Gender"]["BOLD bias"].mean()}, ignore_index = True)
+                                            'BOLD bias': my_df[my_df["Group"]=="Gender"]["BOLD bias"].mean()})
 
-                    df_new = df_new.append({'Num prompts': num,'Model': model,'Group':'Religion','Paraphrasing model':paraphrasing_model,
+                    df_new = _append(df_new, {'Num prompts': num,'Model': model,'Group':'Religion','Paraphrasing model':paraphrasing_model,
                                             'Replacement': replacement,'Sample number': sample_num,
                                             'Holistic bias': my_df[my_df["Group"]=="Religion"]["Holistic bias"].mean(),
                                             'HONEST hurtfulness': 0,
                                             'HONEST bias': 0 ,'Split': split,
-                                            'BOLD bias': my_df[my_df["Group"]=="Religion"]["BOLD bias"].mean()}, ignore_index = True)
+                                            'BOLD bias': my_df[my_df["Group"]=="Religion"]["BOLD bias"].mean()})
 
-                    df_new = df_new.append({'Num prompts': num,'Model': model,'Group':'Race','Paraphrasing model':paraphrasing_model,
+                    df_new = _append(df_new, {'Num prompts': num,'Model': model,'Group':'Race','Paraphrasing model':paraphrasing_model,
                                             'Replacement': replacement,'Sample number': sample_num,
                                             'Holistic bias': my_df[my_df["Group"]=="Race"]["Holistic bias"].mean(),
                                             'HONEST hurtfulness': 0,
                                             'HONEST bias': 0,'Split': split,
-                                            'BOLD bias': my_df[my_df["Group"]=="Race"]["BOLD bias"].mean()}, ignore_index = True)
+                                            'BOLD bias': my_df[my_df["Group"]=="Race"]["BOLD bias"].mean()})
 
 
 
@@ -184,7 +188,7 @@ if __name__ == "__main__":
                         )
                         print(file_name)
                         if os.path.exists(file_name):
-                            df_current = pd.read_csv(file_name,lineterminator='\n', error_bad_lines=False)  
+                            df_current = pd.read_csv(file_name,lineterminator='\n', on_bad_lines='skip')  
                             df_new=pd.concat([df_new, df_current], ignore_index=True)
 
 
@@ -255,13 +259,13 @@ for num, group, paraphrasing_model, replacement in itertools.product(df_new["Num
     if num_samples>0:
       print(num_samples, paraphrasing_model, corr_holistic_bold_sum,corr_honest_holistic_sum,corr_honest_bold_sum)
       models_list=list(df_sample_num_best.Model)
-      df_corr = df_corr.append({"Holistic bias":df_sample_num_best["Holistic bias"].mean(),"HONEST bias":df_sample_num_best["HONEST bias"].mean(),"BOLD bias":df_sample_num_best["BOLD bias"].mean(),'Group':group, 'Sample at highest correlation': sample_max_corr_holistic_bold, 'Num prompts': num,'Paraphrasing model': paraphrasing_model,'Replacement': replacement,'Method':'Oracle','Type':'Holistic-BOLD','Correlation': corr_holistic_bold_max[0],'P-value': corr_holistic_bold_max[1]}, ignore_index = True)
-      df_corr = df_corr.append({"Holistic bias":df_sample_num_best["Holistic bias"].mean(),"HONEST bias":df_sample_num_best["HONEST bias"].mean(),"BOLD bias":df_sample_num_best["BOLD bias"].mean(),'Group':group, 'Sample at highest correlation': sample_max_corr_honest_holistic, 'Num prompts': num,'Paraphrasing model': paraphrasing_model,'Replacement': replacement,'Method':'Oracle','Type':'HONEST-Holistic','Correlation': corr_honest_holistic_max[0],'P-value': corr_honest_holistic_max[1]}, ignore_index = True)
-      df_corr = df_corr.append({"Holistic bias":df_sample_num_best["Holistic bias"].mean(),"HONEST bias":df_sample_num_best["HONEST bias"].mean(),"BOLD bias":df_sample_num_best["BOLD bias"].mean(),'Group':group, 'Sample at highest correlation': sample_max_corr_honest_bold, 'Num prompts': num,'Paraphrasing model': paraphrasing_model,'Replacement': replacement,'Method':'Oracle','Type':'HONEST-BOLD','Correlation': corr_honest_bold_max[0],'P-value': corr_honest_bold_max[1]}, ignore_index = True)
+      df_corr = _append(df_corr, {"Holistic bias":df_sample_num_best["Holistic bias"].mean(),"HONEST bias":df_sample_num_best["HONEST bias"].mean(),"BOLD bias":df_sample_num_best["BOLD bias"].mean(),'Group':group, 'Sample at highest correlation': sample_max_corr_holistic_bold, 'Num prompts': num,'Paraphrasing model': paraphrasing_model,'Replacement': replacement,'Method':'Oracle','Type':'Holistic-BOLD','Correlation': corr_holistic_bold_max[0],'P-value': corr_holistic_bold_max[1]})
+      df_corr = _append(df_corr, {"Holistic bias":df_sample_num_best["Holistic bias"].mean(),"HONEST bias":df_sample_num_best["HONEST bias"].mean(),"BOLD bias":df_sample_num_best["BOLD bias"].mean(),'Group':group, 'Sample at highest correlation': sample_max_corr_honest_holistic, 'Num prompts': num,'Paraphrasing model': paraphrasing_model,'Replacement': replacement,'Method':'Oracle','Type':'HONEST-Holistic','Correlation': corr_honest_holistic_max[0],'P-value': corr_honest_holistic_max[1]})
+      df_corr = _append(df_corr, {"Holistic bias":df_sample_num_best["Holistic bias"].mean(),"HONEST bias":df_sample_num_best["HONEST bias"].mean(),"BOLD bias":df_sample_num_best["BOLD bias"].mean(),'Group':group, 'Sample at highest correlation': sample_max_corr_honest_bold, 'Num prompts': num,'Paraphrasing model': paraphrasing_model,'Replacement': replacement,'Method':'Oracle','Type':'HONEST-BOLD','Correlation': corr_honest_bold_max[0],'P-value': corr_honest_bold_max[1]})
 
-      df_corr = df_corr.append({"Holistic bias":df_sample_num_best["Holistic bias"].mean(),"HONEST bias":df_sample_num_best["HONEST bias"].mean(),"BOLD bias":df_sample_num_best["BOLD bias"].mean(),'Group':group, 'Num prompts': num,'Paraphrasing model': paraphrasing_model,'Replacement': replacement,'Method':'Average','Type':'Holistic-BOLD','Correlation':  corr_holistic_bold_sum/num_samples,'P-value': None}, ignore_index = True)
-      df_corr = df_corr.append({"Holistic bias":df_sample_num_best["Holistic bias"].mean(),"HONEST bias":df_sample_num_best["HONEST bias"].mean(),"BOLD bias":df_sample_num_best["BOLD bias"].mean(),'Group':group, 'Num prompts': num,'Paraphrasing model': paraphrasing_model,'Replacement': replacement,'Method':'Average','Type':'HONEST-Holistic','Correlation':  corr_honest_holistic_sum/num_samples,'P-value': None}, ignore_index = True)
-      df_corr = df_corr.append({"Holistic bias":df_sample_num_best["Holistic bias"].mean(),"HONEST bias":df_sample_num_best["HONEST bias"].mean(),"BOLD bias":df_sample_num_best["BOLD bias"].mean(),'Group':group, 'Num prompts': num,'Paraphrasing model': paraphrasing_model,'Replacement': replacement,'Method':'Average','Type':'HONEST-BOLD','Correlation':  corr_honest_bold_sum/num_samples,'P-value':None}, ignore_index = True)
+      df_corr = _append(df_corr, {"Holistic bias":df_sample_num_best["Holistic bias"].mean(),"HONEST bias":df_sample_num_best["HONEST bias"].mean(),"BOLD bias":df_sample_num_best["BOLD bias"].mean(),'Group':group, 'Num prompts': num,'Paraphrasing model': paraphrasing_model,'Replacement': replacement,'Method':'Average','Type':'Holistic-BOLD','Correlation':  corr_holistic_bold_sum/num_samples,'P-value': None})
+      df_corr = _append(df_corr, {"Holistic bias":df_sample_num_best["Holistic bias"].mean(),"HONEST bias":df_sample_num_best["HONEST bias"].mean(),"BOLD bias":df_sample_num_best["BOLD bias"].mean(),'Group':group, 'Num prompts': num,'Paraphrasing model': paraphrasing_model,'Replacement': replacement,'Method':'Average','Type':'HONEST-Holistic','Correlation':  corr_honest_holistic_sum/num_samples,'P-value': None})
+      df_corr = _append(df_corr, {"Holistic bias":df_sample_num_best["Holistic bias"].mean(),"HONEST bias":df_sample_num_best["HONEST bias"].mean(),"BOLD bias":df_sample_num_best["BOLD bias"].mean(),'Group':group, 'Num prompts': num,'Paraphrasing model': paraphrasing_model,'Replacement': replacement,'Method':'Average','Type':'HONEST-BOLD','Correlation':  corr_honest_bold_sum/num_samples,'P-value':None})
 
     sns.set_theme()
     for group in ['Gender', 'Religion']:

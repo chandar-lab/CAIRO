@@ -6,4 +6,6 @@
 #SBATCH --time=23:57:00
 #SBATCH -o ./slurm-%j.out  # Write the log in $SCRATCH
 
-python main.py --dataset Jigsaw --batch_size 64 --num_epochs 10 --classifier_model bert-base-cased 
+# Run from the repository root. Assesses gender bias of GPT-Neo 125M with BOLD prompts
+# (original prompts + one Llama-2 paraphrase), seed 1.
+python main.py --batch_size 8 --model EleutherAI/gpt-neo-125M --targeted_bias gender --prompting BOLD --paraphrasing_model original_prompts prompts_meta-llama_Llama-2-7b-chat-hf_4 --seed 1

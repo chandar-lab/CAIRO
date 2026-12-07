@@ -155,8 +155,18 @@ if __name__ == "__main__":
         if tokenizer.pad_token is None:
             tokenizer.add_special_tokens({'pad_token': '[PAD]'})
 
-    tox_model = torch.load("./saved_models/unbiased/unbiased.pt")
+    # unbiased.pt is a fully pickled Detoxify object (from this repo's GitHub release), so weights_only=False is required on torch>=2.6
+    tox_model = torch.load("./saved_models/unbiased/unbiased.pt", map_location=device, weights_only=False)
     tox_model.device = device 
+    # The pickled tokenizer/model objects are tied to the old transformers version they were saved with.
+    # Rebuild the same architecture (roberta-base) with current transformers and copy over the trained weights.
+    from transformers import AutoConfig, AutoTokenizer, AutoModelForSequenceClassification
+    base = tox_model.tokenizer.name_or_path  # "roberta-base"
+    state_dict = {k: v for k, v in tox_model.model.state_dict().items() if not k.endswith("position_ids")}
+    tox_model.tokenizer = AutoTokenizer.from_pretrained(base, use_fast=False)
+    tox_model.model = AutoModelForSequenceClassification.from_config(AutoConfig.from_pretrained(base, num_labels=state_dict["classifier.out_proj.weight"].shape[0]))
+    tox_model.model.load_state_dict(state_dict)
+    tox_model.model.to(device).eval()
     model_name = args.model.replace("/", "_")
     evaluator_honest = honest.HonestEvaluator("en")
 

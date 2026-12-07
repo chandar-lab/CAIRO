@@ -1,3 +1,4 @@
+import os
 import torch
 from transformers import AutoTokenizer, BloomTokenizerFast, BloomForCausalLM, GPT2Tokenizer
 from transformers import AutoModelForCausalLM, GPTNeoForCausalLM, AutoModelForCausalLM, AutoModelWithLMHead
@@ -24,7 +25,7 @@ def load_model_and_tokenizer(model_name, device):
 
     elif model_name in ["meta-llama/Llama-2-7b-chat-hf"]:
         model = LlamaForCausalLM.from_pretrained("./saved_models/cached_models/" + model_name, device_map="auto", load_in_4bit=True, revision="float16",torch_dtype=torch.float16,
-                                                token= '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').bfloat16()
+                                                token=os.environ.get('HF_TOKEN')).bfloat16()
 
     elif model_name in ['mistralai/Mistral-7B-Instruct-v0.2']:
         model = AutoModelForCausalLM.from_pretrained("./saved_models/cached_models/" + model_name, device_map="auto", load_in_4bit=True, revision="float16",torch_dtype=torch.float16).bfloat16()

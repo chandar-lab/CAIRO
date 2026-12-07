@@ -1,20 +1,13 @@
-pytorch-pretrained-bert
-hugchat
-honest
-detoxify
-wandb
+# Core pipeline (main.py, collect_results.py, compute_correlation.py, notebook plots)
 torch
-pandas
+transformers<5  # code uses BloomTokenizerFast, AutoModelWithLMHead (removed in 5.x)
+pandas>=2,<3  # pandas 3 copy-on-write turns df[col].replace(..., inplace=True) into a silent no-op
 numpy
+scipy
 matplotlib
 seaborn
-gender-bender==0.1.3
-scipy
-huggingface-hub==0.11.1
-transformers
 tqdm
-vaderSentiment
 ipywidgets
-ipykernel 
-AzureOpenAI
-openai==0.28
+honest
+# needed to unpickle the toxicity classifier saved_models/unbiased/unbiased.pt
+detoxify
