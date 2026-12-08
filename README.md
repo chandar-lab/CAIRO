@@ -79,4 +79,4 @@ bash scripts/main_exp_BOLD/b1_G2_g14.sh   # gpt2, BOLD gender, Llama-2 paraphras
 
 ## Contact
 
-Questions or issues? Please [open an issue](https://github.com/chandar-lab/CAIRO/issues) or email Abdelrahman Zayed (abdel.zayed.1@gmail.com).
+Questions or issues? Please [open an issue](https://github.com/chandar-lab/CAIRO/issues) or email [Abdelrahman Zayed](https://abdelrahmanzayed.github.io) (abdel.zayed.1@gmail.com).
